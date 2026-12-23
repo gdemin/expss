@@ -38,7 +38,7 @@ recycle_if_single_row = function(data, nrows){
     }    
     if(NROW(data)==1){
         if(is.matrix(data) || is.data.frame(data)){
-            data =  universal_subset(data, rep(1, nrows))
+            data =  universal_subset(data, rep(1, nrows), drop = FALSE)
         } else {
             data =  rep(data, nrows)
         }

@@ -1216,3 +1216,53 @@ if(isTRUE(getOption("covr"))) {
         )))
         
 }
+
+context("custom tables single row (N=1)")
+
+test_that("tab_stat_* and cro_* preserve variable labels when N = 1", {
+    df_n1 = data.frame(var_neto = 100) %>%
+        apply_labels(var_neto = "-- NETO --")
+    df_n2 = data.frame(var_neto = c(100, 100)) %>%
+        apply_labels(var_neto = "-- NETO --")
+
+    res_n1 = df_n1 %>%
+        tab_cols(total()) %>%
+        tab_cells(var_neto) %>%
+        tab_stat_mean(label = "mean") %>%
+        tab_pivot()
+    res_n2 = df_n2 %>%
+        tab_cols(total()) %>%
+        tab_cells(var_neto) %>%
+        tab_stat_mean(label = "mean") %>%
+        tab_pivot()
+
+    expect_identical(res_n1, res_n2)
+    expect_identical(res_n1[["row_labels"]], "-- NETO --|mean")
+
+    res_unlab = data.frame(var_neto = 100) %>%
+        tab_cols(total()) %>%
+        tab_cells(var_neto) %>%
+        tab_stat_mean(label = "mean") %>%
+        tab_pivot()
+    expect_identical(res_unlab[["row_labels"]], "var_neto|mean")
+
+    res_msd = df_n1 %>%
+        tab_cols(total()) %>%
+        tab_cells(var_neto) %>%
+        tab_stat_mean_sd_n() %>%
+        tab_pivot()
+    expect_identical(
+        res_msd[["row_labels"]],
+        c("-- NETO --|Mean", "-- NETO --|Std. dev.", "-- NETO --|Unw. valid N")
+    )
+
+    res_fdf = df_n1 %>%
+        tab_cols(total()) %>%
+        tab_cells(var_neto) %>%
+        tab_stat_fun_df(function(x) data.frame(row_labels = names(x), val = x[[1]])) %>%
+        tab_pivot()
+    expect_identical(res_fdf[["row_labels"]], "-- NETO --")
+
+    res_recycled = cro_mean(set_var_lab(100, "-- NETO --"), col_vars = c(1, 2))
+    expect_identical(res_recycled[["row_labels"]], "-- NETO --")
+})
